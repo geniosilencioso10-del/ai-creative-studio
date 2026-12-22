@@ -3,71 +3,160 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101114">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090914">
+<meta name="description" content="AI Creative Studio - criação e edição multimédia">
+<link rel="manifest" href="./manifest.json">
 <title>AI Creative Studio</title>
 
 <style>
+:root{
+ --bg:#090914;--panel:#111225;--panel2:#191a32;
+ --line:#303052;--text:#f6f3ff;--muted:#aaa8c5;
+ --purple:#a855f7;--blue:#38bdf8;--pink:#ec4899;
+ --green:#34d399;
+}
 *{box-sizing:border-box}
-:root{--bg:#101114;--panel:#191b20;--panel2:#22252c;--border:#30333b;--text:#f4f4f5;--muted:#a1a1aa;--accent:#a78bfa}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,textarea{font:inherit}
-button{cursor:pointer;color:inherit;border:0}
-.app{display:flex;height:100dvh;overflow:hidden}
-.sidebar{width:265px;background:#18191d;padding:17px;display:flex;flex-direction:column;flex-shrink:0;transition:.25s}
-.brand{font-size:20px;font-weight:bold;padding:12px 5px 25px}
-.brand span{color:var(--accent)}
-.newchat{background:#292b32;padding:13px;border-radius:25px;text-align:left;margin-bottom:20px}
-.side-title{font-size:12px;color:var(--muted);margin:15px 5px}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{display:flex;min-height:100dvh}
+.sidebar{
+ width:260px;background:#101020;padding:18px;
+ border-right:1px solid var(--line);
+ display:flex;flex-direction:column;
+ position:fixed;inset:0 auto 0 0;z-index:20;
+ transition:.3s;
+}
+.brand{
+ font-size:21px;font-weight:800;padding:13px 4px 25px;
+ background:linear-gradient(90deg,#c084fc,#38bdf8,#f472b6);
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.newchat,.sidebtn{
+ border:1px solid var(--line);background:var(--panel2);
+ padding:13px;border-radius:13px;text-align:left;margin-bottom:9px;
+}
+.sidebtn{font-size:13px}
+.side-title{font-size:11px;color:var(--muted);margin:22px 5px 10px}
 .history{overflow:auto;flex:1}
-.history button{display:block;width:100%;text-align:left;padding:12px;background:none;border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history button:hover,.history button.selected{background:#292b32}
-.sidebar-bottom{border-top:1px solid var(--border);padding-top:14px;color:var(--muted);font-size:12px;line-height:1.6}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{height:65px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 17px;gap:13px}
-.topbar button{background:none;font-size:22px}
+.history button{
+ display:block;width:100%;padding:12px;border:0;
+ background:transparent;text-align:left;border-radius:10px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ font-size:13px;color:#ddd;
+}
+.history button.selected,.history button:hover{background:#272641}
+.sidebar-foot{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:15px}
+.main{margin-left:260px;flex:1;min-width:0;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{
+ height:68px;display:flex;align-items:center;gap:13px;
+ padding:0 20px;border-bottom:1px solid var(--line);
+ background:#0d0d1b;position:sticky;top:0;z-index:10;
+}
+.topbar button{background:transparent;font-size:22px}
 .topbar strong{font-size:16px}
-.topbar small{color:var(--muted);margin-left:auto}
-.chat{flex:1;overflow-y:auto;padding:20px 15px 30px;scroll-behavior:smooth}
-.welcome{max-width:650px;margin:12vh auto 0;text-align:center}
-.welcome h1{font-size:clamp(27px,5vw,42px);margin-bottom:10px}
-.welcome h1 span{color:var(--accent)}
-.welcome p{color:var(--muted);line-height:1.6}
-.suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:35px}
-.suggestion{background:var(--panel);border:1px solid var(--border);padding:15px;border-radius:15px;text-align:left;color:#ddd;font-size:13px;line-height:1.5}
-.suggestion b{display:block;margin-bottom:6px;color:white}
-.messages{max-width:760px;margin:auto}
-.message{margin:22px 0;display:flex;flex-direction:column;gap:10px}
-.message.user{align-items:flex-end}
-.bubble{max-width:90%;padding:14px 17px;border-radius:19px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.user .bubble{background:#30333b;border-bottom-right-radius:5px}
-.assistant .bubble{background:transparent;padding-left:0}
-.message img{max-width:min(100%,520px);max-height:500px;object-fit:contain;border-radius:14px;background:#191b20}
-.message .image-actions{display:flex;gap:8px;flex-wrap:wrap}
-.image-actions button{background:var(--panel2);padding:9px 13px;border-radius:20px;font-size:12px}
-.time{font-size:11px;color:var(--muted)}
-.composer-area{padding:10px 15px 17px;background:linear-gradient(transparent,var(--bg) 18%)}
-.composer{max-width:760px;margin:auto;border:1px solid #41434b;background:#202228;border-radius:23px;padding:12px 14px 9px}
-.preview{display:none;padding:5px 5px 12px}
+.connection{margin-left:auto;font-size:11px;color:var(--green)}
+.workspace{flex:1;padding:20px;max-width:1050px;width:100%;margin:auto}
+.page{display:none}.page.active{display:block}
+.welcome{text-align:center;padding:9vh 10px 25px}
+.welcome h1{
+ font-size:clamp(28px,5vw,45px);margin:0 0 12px;
+ background:linear-gradient(90deg,#c084fc,#38bdf8,#f472b6);
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.muted{color:var(--muted);line-height:1.6;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:30px auto;max-width:680px}
+.feature{
+ background:linear-gradient(145deg,#191a36,#101020);
+ border:1px solid var(--line);border-radius:18px;
+ padding:20px;text-align:left;transition:.2s;
+}
+.feature:hover{border-color:var(--purple);box-shadow:0 0 25px #a855f733;transform:translateY(-2px)}
+.feature .emoji{font-size:26px}
+.feature b{display:block;margin:10px 0 5px}
+.feature small{color:var(--muted);line-height:1.5}
+.section-title{font-size:24px;margin:12px 0}
+.panel{
+ background:linear-gradient(145deg,#17172c,#101020);
+ border:1px solid var(--line);border-radius:18px;
+ padding:17px;margin:15px 0;
+}
+label{display:block;color:#d6d1eb;font-size:13px;margin:13px 0 7px}
+input,textarea,select{
+ width:100%;padding:13px;border:1px solid #393958;
+ border-radius:11px;background:#0d0d1b;color:white;
+ outline:none;
+}
+textarea{resize:vertical;min-height:85px}
+input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 12px #a855f733}
+.btn{
+ border:1px solid var(--line);background:#242440;
+ padding:12px 16px;border-radius:12px;
+}
+.primary{
+ background:linear-gradient(110deg,#9333ea,#2563eb,#db2777);
+ background-size:200% 200%;
+ animation:glow 5s ease infinite;
+ border:0;font-weight:bold;
+}
+@keyframes glow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.full{width:100%;margin-top:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.status{font-size:12px;color:#c4b5fd;white-space:pre-wrap;margin:12px 0}
+.preview{display:none;align-items:center;gap:10px;margin-bottom:12px}
 .preview img{width:90px;height:90px;object-fit:cover;border-radius:12px}
-.preview button{background:#3b3b43;border-radius:50%;width:27px;height:27px;margin-left:8px}
-textarea{width:100%;background:transparent;color:white;border:0;outline:none;resize:none;min-height:45px;max-height:150px;padding:10px 4px}
+.preview button{background:#38233e;border:0;border-radius:50%;width:30px;height:30px}
+#messages{max-width:760px;margin:0 auto}
+.message{display:flex;flex-direction:column;gap:9px;margin:22px 0}
+.message.user{align-items:flex-end}
+.bubble{
+ padding:13px 16px;border-radius:17px;max-width:90%;
+ white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;
+}
+.user .bubble{background:linear-gradient(120deg,#49307c,#243f72)}
+.assistant .bubble{background:#19192c;border:1px solid var(--line)}
+.message img{max-width:min(100%,520px);max-height:500px;object-fit:contain;border-radius:15px}
+.image-actions{display:flex;gap:8px;flex-wrap:wrap}
+.image-actions button{padding:9px 12px;border-radius:18px;background:#242440;border:1px solid var(--line);font-size:12px}
+.composer-area{
+ position:sticky;bottom:0;background:linear-gradient(transparent,#090914 15%);
+ padding:12px 18px 18px;z-index:5;
+}
+.composer{
+ max-width:760px;margin:auto;padding:12px;
+ background:#17172a;border:1px solid #45416e;
+ border-radius:22px;box-shadow:0 0 25px #8b5cf633;
+}
+.composer textarea{border:0;background:transparent;min-height:45px;max-height:140px}
 .composer-tools{display:flex;align-items:center;gap:9px}
-.tool{background:transparent;padding:10px;font-size:19px}
-.send{background:#a78bfa;color:#17121f;width:43px;height:43px;border-radius:50%;font-size:20px;margin-left:auto}
-.send:disabled{opacity:.4}
-.hint{text-align:center;color:#777;font-size:10px;margin-top:10px}
-.status{color:var(--accent);font-size:12px;margin:10px 4px;white-space:pre-wrap}
-.hidden{display:none!important}
+.tool{background:transparent;border:0;font-size:20px;padding:9px}
+.send{margin-left:auto;width:43px;height:43px;border-radius:50%;border:0;background:linear-gradient(135deg,#c084fc,#38bdf8);color:#100d20;font-size:20px}
+.hint{text-align:center;color:#777;font-size:10px;margin:9px}
 #file{display:none}
-@media(max-width:650px){
- .sidebar{position:fixed;top:0;bottom:0;left:0;z-index:10;transform:translateX(-105%);box-shadow:10px 0 30px #0008}
- .sidebar.open{transform:translateX(0)}
- .suggestions{grid-template-columns:1fr}
- .welcome{margin-top:9vh}
- .chat{padding:12px}
- .bubble{max-width:96%}
- .topbar small{font-size:10px}
+.output{width:100%;max-height:550px;object-fit:contain;border-radius:14px;background:#080812;margin-top:12px}
+canvas{max-width:100%;border-radius:12px;background:#080812}
+video{width:100%;max-height:420px;background:#000;border-radius:12px;margin-top:12px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}
+.tabs button{white-space:nowrap}
+.active-tab{background:linear-gradient(110deg,#9333ea,#2563eb)}
+.hidden{display:none!important}
+.online{color:var(--green)}
+.offline{color:#fbbf24}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-105%)}
+ .sidebar.open{transform:translateX(0);box-shadow:10px 0 50px #000}
+ .main{margin-left:0}
+ .workspace{padding:13px}
+ .topbar{padding:0 13px}
+ .cards{gap:9px}
+ .feature{padding:14px}
+ .welcome{padding-top:7vh}
 }
 </style>
 </head>
@@ -76,76 +165,203 @@ textarea{width:100%;background:transparent;color:white;border:0;outline:none;res
 <div class="app">
 
 <aside class="sidebar" id="sidebar">
- <div class="brand">✦ AI <span>CREATIVE</span></div>
+ <div class="brand">✦ AI CREATIVE STUDIO</div>
  <button class="newchat" onclick="newChat()">＋ Nova conversa</button>
- <div class="side-title">RECENTES</div>
+ <button class="sidebtn" onclick="showPage('home')">⌂ Início</button>
+ <button class="sidebtn" onclick="showPage('image')">🎨 Criar imagens</button>
+ <button class="sidebtn" onclick="showPage('video')">🎬 Criar vídeos</button>
+ <button class="sidebtn" onclick="showPage('photo')">🖼️ Editor de fotos</button>
+ <button class="sidebtn" onclick="showPage('videoedit')">✂️ Editor de vídeos</button>
+ <div class="side-title">HISTÓRICO DE CONVERSAS</div>
  <div class="history" id="history"></div>
- <div class="sidebar-bottom">
-  AI Creative Studio<br>
-  Edição inteligente de imagens<br>
-  Versão 2.0
+ <div class="sidebar-foot">
+  <span id="offlineLabel">Verificando ligação...</span><br>
+  Projetos guardados neste dispositivo.
  </div>
 </aside>
 
 <main class="main">
+<header class="topbar">
+ <button onclick="toggleSidebar()">☰</button>
+ <strong>AI Creative Studio</strong>
+ <span class="connection" id="connection">● Online</span>
+</header>
 
- <header class="topbar">
-  <button onclick="toggleSidebar()">☰</button>
-  <strong>AI Creative Studio</strong>
-  <small>✦ Estúdio de IA</small>
- </header>
+<div class="workspace">
 
- <section class="chat" id="chat">
+<section class="page active" id="home">
+ <div class="welcome">
+  <h1>Vamos criar algo incrível?</h1>
+  <p class="muted">A tua inteligência artificial para imagens, fotografias e vídeos.</p>
+ </div>
+ <div class="cards">
+  <button class="feature" onclick="showPage('image')">
+   <span class="emoji">🎨</span><b>Criar imagens</b>
+   <small>Descreve uma imagem e gera-a com IA.</small>
+  </button>
+  <button class="feature" onclick="showPage('chat')">
+   <span class="emoji">✨</span><b>Editar imagens</b>
+   <small>Envia uma fotografia e pede alterações.</small>
+  </button>
+  <button class="feature" onclick="showPage('video')">
+   <span class="emoji">🎬</span><b>Criar vídeos</b>
+   <small>Criar um vídeo animado a partir de uma imagem.</small>
+  </button>
+  <button class="feature" onclick="showPage('videoedit')">
+   <span class="emoji">✂️</span><b>Editar vídeos</b>
+   <small>Aplicar filtros e exportar vídeos.</small>
+  </button>
+ </div>
+ <div class="panel">
+  <b>✦ O teu estúdio criativo</b>
+  <p class="muted">A geração por IA necessita de Internet. As ferramentas locais e os projetos guardados podem funcionar offline depois da instalação e primeira visita.</p>
+  <button class="btn full" onclick="installApp()">＋ Instalar aplicação</button>
+ </div>
+</section>
 
-  <div class="welcome" id="welcome">
-   <h1>Olá! O que vamos <span>criar?</span></h1>
-   <p>Envia uma fotografia, descreve as alterações e deixa a inteligência artificial transformar a tua imagem.</p>
+<section class="page" id="chat">
+ <h2 class="section-title">✨ Conversar e editar</h2>
+ <p class="muted">Anexa uma imagem, escreve o que queres alterar e envia.</p>
+ <div id="messages"></div>
+</section>
 
-   <div class="suggestions">
-    <button class="suggestion" onclick="quickPrompt('Transforma esta fotografia numa imagem cinematográfica.')">
-     <b>🎬 Estilo cinematográfico</b>
-     Dá à minha imagem um visual de cinema.
-    </button>
-    <button class="suggestion" onclick="quickPrompt('Transforma esta imagem num estilo anime detalhado.')">
-     <b>🎨 Estilo anime</b>
-     Transforma a fotografia em anime.
-    </button>
-    <button class="suggestion" onclick="quickPrompt('Melhora a iluminação, as cores e os detalhes desta fotografia.')">
-     <b>✨ Melhorar fotografia</b>
-     Melhora a aparência da imagem.
-    </button>
-    <button class="suggestion" onclick="quickPrompt('Transforma esta imagem num wallpaper vertical de alta qualidade.')">
-     <b>📱 Criar wallpaper</b>
-     Prepara um fundo vertical.
-    </button>
+<section class="page" id="image">
+ <h2 class="section-title">🎨 Criar imagens com IA</h2>
+ <p class="muted">Transforma as tuas ideias em imagens.</p>
+ <div class="panel">
+  <label>Descreve a imagem</label>
+  <textarea id="imagePrompt" placeholder="Ex.: Uma cidade futurista à noite, iluminação neon, fotografia cinematográfica..."></textarea>
+  <div class="row">
+   <div>
+    <label>Formato</label>
+    <select id="imageSize">
+     <option value="512x768">Vertical</option>
+     <option value="512x512">Quadrado</option>
+     <option value="768x512">Horizontal</option>
+    </select>
+   </div>
+   <div>
+    <label>Estilo</label>
+    <select id="imageStyle">
+     <option value="">Automático</option>
+     <option value="photorealistic, professional photography">Realista</option>
+     <option value="anime illustration">Anime</option>
+     <option value="high quality 3D render">3D</option>
+     <option value="cinematic digital art">Cinematográfico</option>
+     <option value="fantasy concept art">Fantasia</option>
+     <option value="minimalist illustration">Minimalista</option>
+    </select>
    </div>
   </div>
+  <button class="btn primary full" id="createImage" onclick="createImage()">✦ Gerar imagem</button>
+  <div class="status" id="imageStatus"></div>
+  <img id="imageResult" class="output hidden" alt="Imagem criada">
+  <button class="btn full hidden" id="imageDownload" onclick="downloadResult('imageResult')">⬇ Descarregar</button>
+ </div>
+</section>
 
-  <div class="messages" id="messages"></div>
- </section>
+<section class="page" id="photo">
+ <h2 class="section-title">🖼️ Editor de fotografias</h2>
+ <div class="panel">
+  <label>Escolher fotografia</label>
+  <input type="file" id="photoFile" accept="image/*" onchange="loadPhoto(event)">
+  <canvas id="photoCanvas"></canvas>
+  <label>Brilho</label>
+  <input type="range" id="brightness" min="0" max="200" value="100" oninput="drawPhoto()">
+  <label>Contraste</label>
+  <input type="range" id="contrast" min="0" max="200" value="100" oninput="drawPhoto()">
+  <label>Saturação</label>
+  <input type="range" id="saturation" min="0" max="200" value="100" oninput="drawPhoto()">
+  <label>Filtro</label>
+  <select id="photoFilter" onchange="drawPhoto()">
+   <option value="none">Normal</option>
+   <option value="grayscale(1)">Preto e branco</option>
+   <option value="sepia(1)">Vintage</option>
+   <option value="saturate(1.8)">Vibrante</option>
+   <option value="contrast(1.5)">Contraste</option>
+  </select>
+  <button class="btn primary full" onclick="exportPhoto()">⬇ Exportar fotografia</button>
+  <button class="btn full" onclick="sendPhotoToAI()">✨ Editar esta fotografia com IA</button>
+ </div>
+</section>
 
- <section class="composer-area">
-  <div class="composer">
+<section class="page" id="video">
+ <h2 class="section-title">🎬 Criar vídeo</h2>
+ <div class="panel">
+  <p class="muted">Cria um pequeno vídeo animado a partir de uma fotografia. Este processo é local e não utiliza IA generativa.</p>
+  <label>Escolher imagem</label>
+  <input type="file" id="videoImage" accept="image/*">
+  <label>Texto do vídeo</label>
+  <input id="videoCaption" placeholder="Ex.: A minha criação">
+  <label>Duração (segundos)</label>
+  <select id="videoDuration">
+   <option value="5">5 segundos</option>
+   <option value="10">10 segundos</option>
+   <option value="15">15 segundos</option>
+  </select>
+  <button class="btn primary full" onclick="createMotionVideo()">▶ Criar vídeo animado</button>
+  <div class="status" id="motionStatus"></div>
+  <video id="motionPreview" controls playsinline class="hidden"></video>
+  <button class="btn full hidden" id="motionDownload" onclick="downloadVideo('motionPreview')">⬇ Descarregar vídeo</button>
+ </div>
+ <div class="panel">
+  <b>Geração de vídeo por IA</b>
+  <p class="muted">A geração de vídeos a partir de texto ou imagens com IA ainda não está ligada a um motor gratuito nesta versão. Não é possível executá-la apenas com o GitHub Pages.</p>
+ </div>
+</section>
 
-   <div class="preview" id="preview">
-    <img id="previewImage" alt="Imagem selecionada">
-    <button onclick="removeImage()">×</button>
-   </div>
+<section class="page" id="videoedit">
+ <h2 class="section-title">✂️ Editor de vídeos</h2>
+ <div class="panel">
+  <label>Escolher vídeo da galeria</label>
+  <input type="file" id="videoFile" accept="video/*" onchange="loadVideo(event)">
+  <video id="videoPreview" controls playsinline></video>
+  <label>Velocidade</label>
+  <select id="videoSpeed" onchange="changeVideoSpeed()">
+   <option value="0.5">0.5x</option>
+   <option value="1" selected>1x</option>
+   <option value="1.5">1.5x</option>
+   <option value="2">2x</option>
+  </select>
+  <label>Filtro</label>
+  <select id="videoFilter" onchange="changeVideoFilter()">
+   <option value="none">Normal</option>
+   <option value="grayscale(1)">Preto e branco</option>
+   <option value="sepia(1)">Vintage</option>
+   <option value="contrast(1.4)">Contraste</option>
+   <option value="saturate(1.8)">Vibrante</option>
+   <option value="brightness(1.2)">Brilho</option>
+  </select>
+  <label>Início do corte (segundos)</label>
+  <input type="number" id="trimStart" min="0" value="0">
+  <label>Fim do corte (segundos)</label>
+  <input type="number" id="trimEnd" min="0" value="0">
+  <button class="btn primary full" onclick="exportEditedVideo()">⬇ Exportar vídeo editado</button>
+  <p class="muted">A exportação grava o vídeo com filtro e corte. O áudio original não é incluído nesta exportação. O suporte depende do navegador e do dispositivo.</p>
+  <div class="status" id="videoStatus"></div>
+  <video id="editedPreview" controls playsinline class="hidden"></video>
+  <button class="btn full hidden" id="editedDownload" onclick="downloadVideo('editedPreview')">⬇ Descarregar resultado</button>
+ </div>
+</section>
 
-   <textarea id="prompt" rows="1" placeholder="Escreve o que queres criar ou editar..." oninput="resizeInput(event)" onkeydown="handleKey(event)"></textarea>
+</div>
 
-   <div class="composer-tools">
-    <button class="tool" onclick="document.getElementById('file').click()" title="Anexar imagem">＋</button>
-    <input id="file" type="file" accept="image/*" onchange="selectImage(event)">
-    <button class="tool" onclick="document.getElementById('prompt').focus()">✎</button>
-    <span style="font-size:11px;color:#999">Anexar imagem</span>
-    <button class="send" id="send" onclick="sendMessage()">↑</button>
-   </div>
-
+<div class="composer-area hidden" id="composerArea">
+ <div class="composer">
+  <div class="preview" id="chatPreview">
+   <img id="chatPreviewImage" alt="Imagem anexada">
+   <button onclick="removeAttachment()">×</button>
   </div>
-  <div class="hint">A IA gratuita pode ter filas de espera e limites de utilização.</div>
-  <div class="status" id="status"></div>
- </section>
+  <textarea id="chatPrompt" rows="1" placeholder="Escreve o que queres criar ou editar..." onkeydown="chatKey(event)"></textarea>
+  <div class="composer-tools">
+   <button class="tool" onclick="document.getElementById('chatFile').click()">＋</button>
+   <input type="file" id="chatFile" accept="image/*" onchange="attachImage(event)" hidden>
+   <span class="muted">Anexar imagem</span>
+   <button class="send" id="chatSend" onclick="sendChat()">↑</button>
+  </div>
+ </div>
+ <div class="hint">Enter para enviar · Shift + Enter para nova linha</div>
+</div>
 
 </main>
 </div>
@@ -154,363 +370,465 @@ textarea{width:100%;background:transparent;color:white;border:0;outline:none;res
 "use strict";
 
 const API="https://aihorde.net/api/v2";
-const KEY="0000000000";
+const API_KEY="0000000000";
+const DB_NAME="CreativeStudioDB";
+let db;
+let conversations=[];
+let currentId=null;
+let attachment=null;
+let attachmentURL="";
+let photo=new Image(),photoReady=false;
+let videoURL="",motionURL="",editedURL="";
+let deferredInstall=null;
 
-let selectedFile=null;
-let selectedPreview="";
-let busy=false;
-let chats=[];
-let currentChat=null;
+function $(id){return document.getElementById(id)}
 
-const $=id=>document.getElementById(id);
-
-function toggleSidebar(){
- $("sidebar").classList.toggle("open");
-}
-
-function newChat(){
- if(busy)return;
- currentChat={
-  id:Date.now(),
-  title:"Nova conversa",
-  messages:[]
- };
- chats.unshift(currentChat);
- renderHistory();
- renderMessages();
- $("prompt").value="";
- removeImage();
- $("welcome").classList.remove("hidden");
- $("status").textContent="";
- $("sidebar").classList.remove("open");
-}
-
-function renderHistory(){
- $("history").innerHTML="";
- chats.forEach(chat=>{
-  const b=document.createElement("button");
-  b.textContent="▤  "+chat.title;
-  b.className=currentChat?.id===chat.id?"selected":"";
-  b.onclick=()=>{
-   if(busy)return;
-   currentChat=chat;
-   renderHistory();
-   renderMessages();
-   $("sidebar").classList.remove("open");
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(DB_NAME,1);
+  request.onupgradeneeded=()=>{
+   const database=request.result;
+   if(!database.objectStoreNames.contains("data"))
+    database.createObjectStore("data");
   };
-  $("history").appendChild(b);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+async function saveData(){
+ if(!db)return;
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("data","readwrite");
+  tx.objectStore("data").put(conversations,"conversations");
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+async function loadData(){
+ if(!db)return;
+ return new Promise(resolve=>{
+  const tx=db.transaction("data","readonly");
+  const req=tx.objectStore("data").get("conversations");
+  req.onsuccess=()=>{
+   conversations=req.result||[];
+   renderHistory();
+   resolve();
+  };
+  req.onerror=resolve;
  });
 }
 
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ $("composerArea").classList.toggle("hidden",id!=="chat");
+ $("sidebar").classList.remove("open");
+ if(id==="chat"&&!currentId)newChat();
+}
+function toggleSidebar(){$("sidebar").classList.toggle("open")}
+
+function newChat(){
+ const chat={id:Date.now(),title:"Nova conversa",messages:[]};
+ conversations.unshift(chat);
+ currentId=chat.id;
+ renderHistory();
+ renderMessages();
+ saveData();
+ showPage("chat");
+}
+function currentChat(){return conversations.find(c=>c.id===currentId)}
+function renderHistory(){
+ $("history").innerHTML="";
+ conversations.forEach(c=>{
+  const b=document.createElement("button");
+  b.textContent="▤ "+c.title;
+  b.className=c.id===currentId?"selected":"";
+  b.onclick=()=>{currentId=c.id;renderHistory();renderMessages();showPage("chat")};
+  $("history").appendChild(b);
+ });
+}
 function renderMessages(){
  const container=$("messages");
  container.innerHTML="";
- if(!currentChat)return;
-
- $("welcome").classList.toggle("hidden",currentChat.messages.length>0);
-
- currentChat.messages.forEach(m=>{
+ const chat=currentChat();
+ if(!chat)return;
+ chat.messages.forEach(m=>{
   const wrap=document.createElement("div");
   wrap.className="message "+m.role;
-
   if(m.text){
    const bubble=document.createElement("div");
    bubble.className="bubble";
    bubble.textContent=m.text;
    wrap.appendChild(bubble);
   }
-
   if(m.image){
    const img=document.createElement("img");
    img.src=m.image;
    img.alt="Imagem da conversa";
    wrap.appendChild(img);
-
    if(m.role==="assistant"){
     const actions=document.createElement("div");
     actions.className="image-actions";
-    const download=document.createElement("button");
-    download.textContent="⬇ Descarregar imagem";
-    download.onclick=()=>downloadImage(m.image);
-    actions.appendChild(download);
-
-    const edit=document.createElement("button");
-    edit.textContent="✎ Editar novamente";
-    edit.onclick=()=>{
-     $("prompt").value="Continua a editar esta imagem: ";
-     $("prompt").focus();
-     currentChat.pendingImage=m.image;
-    };
-    actions.appendChild(edit);
+    const dl=document.createElement("button");
+    dl.textContent="⬇ Descarregar";
+    dl.onclick=()=>downloadURL(m.image);
+    actions.appendChild(dl);
+    const again=document.createElement("button");
+    again.textContent="✎ Editar novamente";
+    again.onclick=()=>{attachment=m.image;$("chatPrompt").focus();$("chatPreviewImage").src=m.image;$("chatPreview").style.display="flex"};
+    actions.appendChild(again);
     wrap.appendChild(actions);
    }
   }
-
-  if(m.role==="assistant"&&m.time){
-   const time=document.createElement("div");
-   time.className="time";
-   time.textContent=m.time;
-   wrap.appendChild(time);
-  }
-
   container.appendChild(wrap);
  });
  $("chat").scrollTop=$("chat").scrollHeight;
 }
-
-function addMessage(role,text="",image=null){
- currentChat.messages.push({
-  role,text,image,time:role==="assistant"?new Date().toLocaleTimeString():""
- });
+async function pushMessage(role,text,image){
+ const chat=currentChat();
+ if(!chat)return;
+ chat.messages.push({role,text,image:image||null});
+ if(chat.title==="Nova conversa"&&text)chat.title=text.slice(0,35);
  renderMessages();
+ renderHistory();
+ await saveData();
 }
 
-function selectImage(event){
+function attachImage(event){
  const file=event.target.files[0];
  if(!file)return;
-
- if(!file.type.startsWith("image/")){
-  alert("Seleciona um ficheiro de imagem.");
-  return;
- }
- if(file.size>12*1024*1024){
-  alert("A imagem deve ter menos de 12 MB.");
-  return;
- }
-
- selectedFile=file;
- if(selectedPreview)URL.revokeObjectURL(selectedPreview);
- selectedPreview=URL.createObjectURL(file);
-
- $("previewImage").src=selectedPreview;
- $("preview").style.display="flex";
- $("file").value="";
+ if(!file.type.startsWith("image/")){alert("Escolhe uma imagem.");return}
+ if(file.size>12*1024*1024){alert("A imagem deve ter menos de 12 MB.");return}
+ attachment=file;
+ if(attachmentURL)URL.revokeObjectURL(attachmentURL);
+ attachmentURL=URL.createObjectURL(file);
+ $("chatPreviewImage").src=attachmentURL;
+ $("chatPreview").style.display="flex";
+ event.target.value="";
 }
-
-function removeImage(){
- selectedFile=null;
- if(selectedPreview)URL.revokeObjectURL(selectedPreview);
- selectedPreview="";
- $("preview").style.display="none";
- $("previewImage").src="";
+function removeAttachment(){
+ attachment=null;
+ if(attachmentURL)URL.revokeObjectURL(attachmentURL);
+ attachmentURL="";
+ $("chatPreview").style.display="none";
+ $("chatPreviewImage").src="";
 }
-
-function resizeInput(e){
- e.target.style.height="auto";
- e.target.style.height=Math.min(e.target.scrollHeight,150)+"px";
+function chatKey(e){
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat()}
 }
-
-function handleKey(e){
- if(e.key==="Enter"&&!e.shiftKey){
-  e.preventDefault();
-  sendMessage();
- }
+function dataURLToBase64(data){
+ return data.split(",")[1];
 }
-
-function quickPrompt(text){
- $("prompt").value=text;
- $("prompt").focus();
-}
-
-function fileToWebP(file){
+function imageToWebP(file){
  return new Promise((resolve,reject)=>{
   const img=new Image();
   const url=URL.createObjectURL(file);
-
   img.onload=()=>{
-   let scale=Math.min(1,768/Math.max(img.width,img.height));
+   const scale=Math.min(1,768/Math.max(img.width,img.height));
+   let w=Math.max(64,Math.floor(img.width*scale/64)*64);
+   let h=Math.max(64,Math.floor(img.height*scale/64)*64);
    const canvas=document.createElement("canvas");
-   canvas.width=Math.max(64,Math.round(img.width*scale));
-   canvas.height=Math.max(64,Math.round(img.height*scale));
-
-   const ctx=canvas.getContext("2d");
-   ctx.drawImage(img,0,0,canvas.width,canvas.height);
-
+   canvas.width=w;canvas.height=h;
+   canvas.getContext("2d").drawImage(img,0,0,w,h);
    URL.revokeObjectURL(url);
-   resolve(canvas.toDataURL("image/webp",0.85));
+   resolve({base64:dataURLToBase64(canvas.toDataURL("image/webp",.85)),width:w,height:h});
   };
-
-  img.onerror=()=>{
-   URL.revokeObjectURL(url);
-   reject(new Error("Não foi possível ler a imagem."));
-  };
-
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Não foi possível abrir a imagem."))};
   img.src=url;
  });
 }
+async function sendChat(){
+ const prompt=$("chatPrompt").value.trim();
+ if(!prompt&&!attachment)return;
+ if(!currentId)newChat();
 
-async function sendMessage(){
- if(busy)return;
-
- const prompt=$("prompt").value.trim();
- const imageFile=selectedFile;
- const pending=currentChat?.pendingImage;
-
- if(!prompt&&!imageFile&&!pending){
-  $("file").click();
-  return;
- }
-
- if(!currentChat){
-  newChat();
- }
+ const file=attachment;
+ const preview=file?attachmentURL:null;
+ $("chatPrompt").value="";
+ removeAttachment();
 
  let imageData=null;
-
  try{
-  if(imageFile){
-   imageData=await fileToWebP(imageFile);
-  }else if(pending){
-   imageData=pending;
+  if(file){
+   imageData=await imageToWebP(file);
+  }else if(typeof file==="string"){
+   imageData={base64:file.startsWith("data:")?dataURLToBase64(file):file,width:512,height:512};
   }
- }catch(error){
-  $("status").textContent=error.message;
-  return;
- }
+ }catch(e){alert(e.message);return}
 
- const finalPrompt=prompt||"Melhora esta imagem.";
- if(currentChat.messages.length===0){
-  currentChat.title=finalPrompt.slice(0,32);
-  renderHistory();
- }
-
- addMessage("user",finalPrompt,imageData);
- currentChat.pendingImage=null;
-
- $("prompt").value="";
- $("prompt").style.height="auto";
- removeImage();
-
- busy=true;
- $("send").disabled=true;
- $("status").textContent="A preparar o pedido...";
+ await pushMessage("user",prompt,imageData?("data:image/webp;base64,"+imageData.base64):null);
+ $("chatSend").disabled=true;
 
  try{
   if(!imageData){
-   throw new Error("Anexa uma imagem para começares a edição.");
+   const result=await hordeGenerate(prompt,null);
+   await pushMessage("assistant","Aqui está a imagem que criei.",result);
+  }else{
+   const result=await hordeGenerate(prompt||"Melhora esta imagem.",imageData);
+   await pushMessage("assistant","Aqui está a imagem editada.",result);
   }
-
-  const result=await editImage(imageData,finalPrompt);
-
-  addMessage("assistant","Aqui está a tua imagem editada!",result);
-  $("status").textContent="Edição concluída!";
-
- }catch(error){
-  addMessage("assistant","Não foi possível concluir a edição.\n\n"+error.message);
-  $("status").textContent="Pedido não concluído.";
- }finally{
-  busy=false;
-  $("send").disabled=false;
- }
+ }catch(e){
+  await pushMessage("assistant","Não consegui concluir o pedido.\n"+e.message);
+ }finally{$("chatSend").disabled=false}
 }
 
-async function editImage(imageData,prompt){
- $("status").textContent="A enviar imagem para a inteligência artificial...";
-
+async function hordeGenerate(prompt,source){
+ if(!navigator.onLine)throw new Error("Estás offline. A geração por IA precisa de Internet.");
+ const body={
+  prompt:prompt,
+  params:{
+   width:source?source.width:512,
+   height:source?source.height:768,
+   steps:25,n:1,cfg_scale:7,
+   denoising_strength:.55
+  },
+  nsfw:false,censor_nsfw:true,r2:true
+ };
+ if(source){
+  body.source_image=source.base64;
+  body.source_processing="img2img";
+ }
  const response=await fetch(API+"/generate/async",{
   method:"POST",
   headers:{
    "Content-Type":"application/json",
-   "apikey":KEY,
-   "Client-Agent":"AI-Creative-Studio:2.0:github-pages"
+   "apikey":API_KEY,
+   "Client-Agent":"AI-Creative-Studio:3.0:github-pages"
   },
-  body:JSON.stringify({
-   prompt:prompt,
-   source_image:imageData,
-   source_processing:"img2img",
-   params:{
-    width:512,
-    height:512,
-    steps:25,
-    n:1,
-    cfg_scale:7,
-    denoising_strength:0.55
-   },
-   nsfw:false,
-   censor_nsfw:true,
-   r2:true
-  })
+  body:JSON.stringify(body)
  });
-
  const data=await response.json().catch(()=>({}));
-
- if(!response.ok){
-  throw new Error(
-   "AI Horde respondeu HTTP "+response.status+
-   ": "+(data.message||data.error||"Pedido recusado pelo serviço.")
-  );
- }
-
- if(!data.id){
-  throw new Error(data.message||"O serviço não devolveu um identificador.");
- }
-
+ if(!response.ok)throw new Error("AI Horde HTTP "+response.status+": "+(data.message||JSON.stringify(data)||"Pedido recusado"));
+ if(!data.id)throw new Error(data.message||"A API não devolveu um ID.");
  const id=data.id;
- let finished=false;
 
- for(let attempt=0;attempt<300;attempt++){
-  await new Promise(resolve=>setTimeout(resolve,3000));
-
-  $("status").textContent=
-   "A IA está a editar a imagem... "+
-   Math.round((attempt+1)*3)+" segundos.";
-
+ for(let i=0;i<240;i++){
+  await new Promise(r=>setTimeout(r,3000));
   const checkResponse=await fetch(API+"/generate/check/"+id);
   const check=await checkResponse.json().catch(()=>({}));
-
-  if(!checkResponse.ok){
-   throw new Error(check.message||"Erro ao consultar o processamento.");
-  }
-
-  if(check.faulted){
-   throw new Error("O processamento falhou. Tenta novamente.");
-  }
-
-  if(check.done){
-   finished=true;
-   break;
-  }
+  if(!checkResponse.ok)throw new Error("Erro ao consultar a geração.");
+  if(check.faulted)throw new Error("O trabalhador falhou ao processar a imagem.");
+  if(check.done)break;
+  if(i===239)throw new Error("Tempo limite excedido. Tenta novamente.");
  }
-
- if(!finished){
-  throw new Error("O processamento demorou demasiado. Tenta novamente mais tarde.");
- }
-
- $("status").textContent="A receber a imagem editada...";
-
- const resultResponse=await fetch(API+"/generate/status/"+id);
- const result=await resultResponse.json().catch(()=>({}));
-
- if(!resultResponse.ok){
-  throw new Error(result.message||"Não foi possível obter o resultado.");
- }
-
- if(!result.generations||!result.generations.length){
-  throw new Error("A IA terminou sem devolver uma imagem.");
- }
-
+ const statusResponse=await fetch(API+"/generate/status/"+id);
+ const result=await statusResponse.json().catch(()=>({}));
+ if(!statusResponse.ok)throw new Error("Não foi possível receber o resultado.");
+ if(!result.generations?.length)throw new Error("A geração terminou sem imagem.");
  return result.generations[0].img;
 }
 
-async function downloadImage(url){
+async function createImage(){
+ const prompt=$("imagePrompt").value.trim();
+ if(!prompt){alert("Escreve uma descrição.");return}
+ const style=$("imageStyle").value;
+ const [w,h]=$("imageSize").value.split("x").map(Number);
+ $("createImage").disabled=true;
+ $("imageStatus").textContent="A enviar pedido...";
+ $("imageResult").classList.add("hidden");
  try{
-  const response=await fetch(url);
-  if(!response.ok)throw new Error();
-  const blob=await response.blob();
-  const localURL=URL.createObjectURL(blob);
-
+  const url=await hordeGenerate(prompt+(style?", "+style:""),null);
+  $("imageResult").src=url;
+  $("imageResult").classList.remove("hidden");
+  $("imageDownload").classList.remove("hidden");
+  $("imageStatus").textContent="Imagem criada!";
+ }catch(e){$("imageStatus").textContent=e.message}
+ finally{$("createImage").disabled=false}
+}
+function downloadResult(id){downloadURL($(id).src)}
+async function downloadURL(url){
+ try{
+  const r=await fetch(url);
+  if(!r.ok)throw new Error();
+  const blob=await r.blob();
+  const local=URL.createObjectURL(blob);
   const a=document.createElement("a");
-  a.href=localURL;
-  a.download="ai-creative-studio.png";
-  a.click();
-
-  setTimeout(()=>URL.revokeObjectURL(localURL),5000);
- }catch(error){
-  window.open(url,"_blank");
- }
+  a.href=local;a.download="ai-creative-studio.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(local),5000);
+ }catch(e){window.open(url,"_blank")}
 }
 
-newChat();
+function sendPhotoToAI(){
+ if(!photoReady){alert("Escolhe uma fotografia primeiro.");return}
+ showPage("chat");
+ $("chatPrompt").value="Melhora esta fotografia e transforma-a como um profissional.";
+ $("chatPrompt").focus();
+ $("chatFile").click();
+}
+
+function loadPhoto(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const url=URL.createObjectURL(file);
+ photo.onload=()=>{photoReady=true;drawPhoto();URL.revokeObjectURL(url)};
+ photo.src=url;
+}
+function drawPhoto(){
+ if(!photoReady)return;
+ const c=$("photoCanvas"),ctx=c.getContext("2d");
+ const scale=Math.min(1,1200/Math.max(photo.width,photo.height));
+ c.width=Math.round(photo.width*scale);c.height=Math.round(photo.height*scale);
+ ctx.filter="brightness("+$("brightness").value+"%) contrast("+$("contrast").value+"%) saturate("+$("saturation").value+"%) "+$("photoFilter").value;
+ ctx.drawImage(photo,0,0,c.width,c.height);
+ ctx.filter="none";
+}
+function exportPhoto(){
+ if(!photoReady){alert("Escolhe uma fotografia.");return}
+ $("photoCanvas").toBlob(blob=>{
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="foto-editada.png";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+ },"image/png");
+}
+
+async function loadVideo(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(file);
+ $("videoPreview").src=videoURL;
+}
+function changeVideoSpeed(){$("videoPreview").playbackRate=Number($("videoSpeed").value)}
+function changeVideoFilter(){$("videoPreview").style.filter=$("videoFilter").value}
+
+async function createMotionVideo(){
+ const file=$("videoImage").files[0];
+ if(!file){alert("Escolhe uma imagem.");return}
+ const duration=Number($("videoDuration").value);
+ const caption=$("videoCaption").value.trim();
+ const img=new Image();
+ const source=URL.createObjectURL(file);
+ img.src=source;
+ await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});
+ const canvas=document.createElement("canvas");
+ canvas.width=720;canvas.height=1280;
+ const ctx=canvas.getContext("2d");
+ const stream=canvas.captureStream(30);
+ if(!window.MediaRecorder){throw new Error("Este navegador não suporta exportação de vídeo.")}
+ const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9")?"video/webm;codecs=vp9":"video/webm";
+ const recorder=new MediaRecorder(stream,{mimeType:mime});
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const finished=new Promise(resolve=>recorder.onstop=()=>resolve());
+ recorder.start();
+ const start=performance.now();
+ function frame(now){
+  const p=Math.min(1,(now-start)/(duration*1000));
+  const scale=1+p*.13;
+  ctx.fillStyle="#080914";ctx.fillRect(0,0,720,1280);
+  const ratio=Math.max(720/img.width,1280/img.height);
+  const w=img.width*ratio*scale,h=img.height*ratio*scale;
+  ctx.drawImage(img,(720-w)/2,(1280-h)/2,w,h);
+  if(caption){
+   ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(0,1120,720,160);
+   ctx.fillStyle="white";ctx.font="bold 38px Arial";
+   ctx.textAlign="center";ctx.fillText(caption.slice(0,35),360,1205);
+  }
+  if(p<1)requestAnimationFrame(frame);
+  else recorder.stop();
+ }
+ requestAnimationFrame(frame);
+ await finished;
+ stream.getTracks().forEach(t=>t.stop());
+ URL.revokeObjectURL(source);
+ if(motionURL)URL.revokeObjectURL(motionURL);
+ motionURL=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));
+ $("motionPreview").src=motionURL;
+ $("motionPreview").classList.remove("hidden");
+ $("motionDownload").classList.remove("hidden");
+ $("motionStatus").textContent="Vídeo criado no dispositivo.";
+}
+function loadBlobVideo(blob,videoId,downloadId){
+ const url=URL.createObjectURL(blob);
+ if(editedURL)URL.revokeObjectURL(editedURL);
+ editedURL=url;
+ $(videoId).src=url;
+ $(videoId).classList.remove("hidden");
+ $(downloadId).classList.remove("hidden");
+}
+
+async function exportEditedVideo(){
+ const video=$("videoPreview");
+ if(!video.src){alert("Escolhe um vídeo primeiro.");return}
+ if(!video.duration||!Number.isFinite(video.duration)){alert("Espera o vídeo carregar.");return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+  alert("O navegador não suporta exportação de vídeo.");return;
+ }
+ const start=Math.max(0,Number($("trimStart").value)||0);
+ const endInput=Number($("trimEnd").value)||video.duration;
+ const end=Math.min(video.duration,endInput);
+ if(end<=start){alert("O fim do corte deve ser depois do início.");return}
+ const canvas=document.createElement("canvas");
+ canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+ const ctx=canvas.getContext("2d");
+ const stream=canvas.captureStream(30);
+ const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9")?"video/webm;codecs=vp9":"video/webm";
+ const recorder=new MediaRecorder(stream,{mimeType:mime});
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise(resolve=>recorder.onstop=resolve);
+ $("videoStatus").textContent="A preparar exportação...";
+ video.pause();
+ video.currentTime=start;
+ await new Promise(resolve=>video.addEventListener("seeked",resolve,{once:true}));
+ const oldFilter=video.style.filter;
+ video.style.filter=$("videoFilter").value;
+ recorder.start();
+ const speed=Number($("videoSpeed").value)||1;
+ video.playbackRate=speed;
+ await video.play();
+ function draw(){
+  if(video.paused||video.ended||video.currentTime>=end){
+   video.pause();recorder.stop();return;
+  }
+  ctx.filter=$("videoFilter").value;
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  ctx.filter="none";
+  requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
+ await done;
+ stream.getTracks().forEach(t=>t.stop());
+ video.style.filter=oldFilter;
+ video.playbackRate=1;
+ const blob=new Blob(chunks,{type:"video/webm"});
+ loadBlobVideo(blob,"editedPreview","editedDownload");
+ $("videoStatus").textContent="Exportação concluída. Formato WebM; áudio não incluído.";
+}
+function downloadVideo(id){
+ const video=$(id);
+ if(!video.src)return;
+ const a=document.createElement("a");
+ a.href=video.src;a.download="creative-studio-video.webm";a.click();
+}
+
+function updateConnection(){
+ const online=navigator.onLine;
+ $("connection").textContent=online?"● Online":"● Offline";
+ $("connection").className=online?"connection online":"connection offline";
+ $("offlineLabel").textContent=online?"● Ligação disponível":"● Modo offline";
+}
+window.addEventListener("online",updateConnection);
+window.addEventListener("offline",updateConnection);
+
+function installApp(){
+ if(deferredInstall){deferredInstall.prompt();deferredInstall=null}
+ else alert("No Android, abre o menu do navegador e escolhe 'Instalar aplicação' ou 'Adicionar ao ecrã inicial'.");
+}
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();deferredInstall=e;
+});
+
+(async()=>{
+ try{
+  db=await openDB();
+  await loadData();
+ }catch(e){console.warn("Armazenamento local indisponível",e)}
+ updateConnection();
+ if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("./sw.js").catch(console.warn);
+ }
+})();
 </script>
 </body>
 </html>
