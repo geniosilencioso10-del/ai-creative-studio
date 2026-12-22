@@ -2,8 +2,8 @@
 {
   "id": "./",
   "name": "AI Creative Studio",
-  "short_name": "Creative Studio",
-  "description": "Estúdio inteligente para criar e editar imagens e vídeos",
+  "short_name": "AI Studio",
+  "description": "Estúdio de criação e edição de imagens e vídeos.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -13,7 +13,8 @@
   "categories": [
     "photo",
     "video",
-    "productivity",
-    "graphics"
-  ]
+    "graphics",
+    "productivity"
+  ],
+  "icons": []
 }
