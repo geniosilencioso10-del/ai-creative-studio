@@ -1,0 +1,19 @@
+
+{
+  "id": "./",
+  "name": "AI Creative Studio",
+  "short_name": "Creative Studio",
+  "description": "Estúdio inteligente para criar e editar imagens e vídeos",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090914",
+  "theme_color": "#090914",
+  "categories": [
+    "photo",
+    "video",
+    "productivity",
+    "graphics"
+  ]
+}
