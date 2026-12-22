@@ -549,9 +549,17 @@ async function sendChat(){
 
  let imageData=null;
  try{
-  if(file){
-   imageData=await imageToWebP(file);
-  }else if(typeof file==="string"){
+  if(typeof file==="string"){
+ imageData={
+  base64:file.startsWith("data:")
+   ? dataURLToBase64(file)
+   : file,
+  width:512,
+  height:512
+ };
+}else if(file){
+ imageData=await imageToWebP(file);
+  }
    imageData={base64:file.startsWith("data:")?dataURLToBase64(file):file,width:512,height:512};
   }
  }catch(e){alert(e.message);return}
