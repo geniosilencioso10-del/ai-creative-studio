@@ -1,5 +1,7 @@
 
-const CACHE_NAME = "ai-creative-studio-v6";
+"use strict";
+
+const CACHE_NAME = "ai-creative-studio-v4";
 
 const APP_FILES = [
   "./",
@@ -9,9 +11,11 @@ const APP_FILES = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      cache.addAll(APP_FILES)
-    )
+    caches.open(CACHE_NAME).then(async cache => {
+      await Promise.allSettled(
+        APP_FILES.map(file => cache.add(file))
+      );
+    })
   );
 
   self.skipWaiting();
@@ -41,23 +45,30 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
 
+  // Não guardar pedidos externos da IA.
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).then(response => {
-        const copy = response.clone();
+      fetch(request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache =>
+              cache.put("./index.html", copy)
+            );
+          }
 
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put("./", copy);
-        });
-
-        return response;
-      }).catch(async () => {
-        return await caches.match("./") ||
-               await caches.match("./index.html");
-      })
+          return response;
+        })
+        .catch(async () => {
+          return (
+            await caches.match("./index.html") ||
+            await caches.match("./")
+          );
+        })
     );
+
     return;
   }
 
@@ -76,11 +87,11 @@ self.addEventListener("fetch", event => {
         return response;
       } catch {
         return new Response(
-          "Este recurso precisa de Internet.",
+          "Este recurso necessita de Internet.",
           {
             status: 503,
             headers: {
-              "Content-Type": "text/plain"
+              "Content-Type": "text/plain; charset=utf-8"
             }
           }
         );
